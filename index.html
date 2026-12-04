@@ -325,7 +325,7 @@
     /* RESULTADOS DA BUSCA LIVRE */
     .search-results {
       margin-top: 15px;
-      max-height: 280px;
+      max-height: 420px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -342,6 +342,11 @@
     }
     .search-result-item:last-child { border-bottom: none; }
     .search-result-item:hover { background-color: #f1f9ff; }
+    .search-result-item.ativo { background-color: #e3f1fc; box-shadow: inset 3px 0 0 var(--accent); }
+    .search-result-info { min-width: 0; flex: 1; margin-right: 12px; }
+    .search-result-trecho { font-size: 12.5px; color: #475569; margin-top: 5px; line-height: 1.45; }
+    .search-results mark { background: #fff1a8; color: inherit; padding: 0 1px; border-radius: 2px; }
+    .search-result-dica { padding: 7px 15px; font-size: 11.5px; color: #94a3b8; border-bottom: 1px solid #f1f2f6; background: #fafcfe; position: sticky; top: 0; }
     .search-result-title {
       font-weight: 600;
       color: var(--primary);
@@ -893,6 +898,18 @@
     @keyframes loginTremer { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
     #footerUsuario a { color: inherit; text-decoration: underline; cursor: pointer; }
     @media print { #loginTela { display: none !important; } }
+    /* [NOVO] Modo convidado: só a parte de cima (sem procedimentos, Info. Cartório, Listas úteis e Documentos) */
+    html.modo-convidado .container,
+    html.modo-convidado .btn-floating-print,
+    html.modo-convidado .util-chip[data-categoria^="Informações do Cartório"],
+    html.modo-convidado #utilHeader .email-category-item[data-category^="Informações do Cartório"],
+    html.modo-convidado #utilHeader .email-category-item[data-category="Telefones"],
+    html.modo-convidado #utilHeader .util-links-bloco:has(.util-links-listas),
+    html.modo-convidado #utilHeader .util-links-bloco:has(.util-links-docs),
+    /* links do OneDrive (sempre escondidos para convidados) e a planilha de unidades prisionais de MG */
+    html.modo-convidado #utilHeader a[href*="tjsp-my.sharepoint.com"],
+    html.modo-convidado #utilHeader .email-list-item:has(a[href*="tjsp-my.sharepoint.com"]),
+    html.modo-convidado #utilHeader .email-list-item:has(a[href*="CONTATO_DAS_UNIDADES_PRISIONAIS"]) { display: none !important; }
     .btn-floating-print { bottom: 38px; }
   </style>
 </head>
@@ -900,11 +917,15 @@
   <!-- [NOVO] Tela de login simulada -->
   <script>
     // LIGA/DESLIGA a tela de login: troque para true para voltar a pedir usuário e senha
-    window.LOGIN_ATIVO = true;
+      window.LOGIN_ATIVO = true;
+    // CONVIDADOS: veem só a parte de cima (sem procedimentos, sem Info. Cartório, sem Listas úteis/Documentos do TJSP)
+    window.CONVIDADOS = ['convidadotjsp'];
     // Abre a tela de login antes de desenhar a página, se ninguém estiver conectado
     if (window.LOGIN_ATIVO) {
-      try { if (!localStorage.getItem('vj2_usuario')) document.documentElement.classList.add('login-aberto'); }
-      catch (e) { document.documentElement.classList.add('login-aberto'); }
+      let u = null;
+      try { u = localStorage.getItem('vj2_usuario'); } catch (e) {}
+      if (!u) document.documentElement.classList.add('login-aberto');
+      else if (window.CONVIDADOS.includes(u)) document.documentElement.classList.add('modo-convidado');
     }
   </script>
   <div id="loginTela" role="dialog" aria-modal="true" aria-labelledby="loginTitulo">
@@ -1159,6 +1180,7 @@
                     <span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="correg@policiamilitar.sp.gov.br" class="email-address" title="Clique para copiar">correg@policiamilitar.sp.gov.br</a>, <a href="#" data-email="corregsecpoljud@policiamilitar.sp.gov.br" class="email-address" title="Clique para copiar">corregsecpoljud@policiamilitar.sp.gov.br</a></span>
                   </div>
                   <div class="email-list-item"><span>Devolução de Armas PM</span><a href="#" data-email="apmtjdevarmaspmesp@policiamilitar.sp.gov.br" class="email-address" title="Clique para copiar">apmtjdevarmaspmesp@policiamilitar.sp.gov.br</a></div>
+                  <div class="email-list-item"><span>ROTA</span><a href="#" data-email="1bpchqsjd@policiamilitar.sp.gov.br" class="email-address" title="Clique para copiar">1bpchqsjd@policiamilitar.sp.gov.br</a></div>
                 </div>
               </div>
 
@@ -1358,14 +1380,15 @@
           <!-- 2. IML -->
           <div class="email-category-item" data-category="IML">
             <div class="email-category-title" onclick="toggleEmailCategory(this)">
-              <span>🔬 E-mails IML</span>
+              <span>🔬 Instituto Médico Legal / Instituto de Criminalística</span>
               <span>▼</span>
             </div>
             <div class="email-category-content" style="padding: 10px 6px; background-color: #f8fafc;">
               <div class="util-links"><a class="util-link-btn" href="https://laudos-tjsp.msappproxy.net/SegundaViaDeLaudos/" target="_blank" rel="noopener noreferrer">📑 2ª via de Laudos <span aria-hidden="true">↗</span></a></div>
+              <div class="grp-head">Instituto Médico Legal</div>
               <div style="margin-bottom: 10px; border: 1px solid #cbd5e1; border-left: 4px solid var(--accent); border-radius: 6px; overflow: hidden; background: #fff;">
                 <div onclick="toggleSubCategory(this)" style="padding: 8px 10px; font-weight: 700; font-size: 11px; color: var(--secondary); cursor: pointer; background: #e2e8f0; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase;">
-                  <span>🏙️ Capital</span>
+                  <span>🏙️ IML - Capital</span>
                   <span>▼</span>
                 </div>
                 <div class="sub-category-content" style="display: none; padding: 6px 10px; border-top: 1px solid #e2e8f0;">
@@ -1379,12 +1402,29 @@
               </div>
               <div style="margin-bottom: 10px; border: 1px solid #cbd5e1; border-left: 4px solid var(--accent); border-radius: 6px; overflow: hidden; background: #fff;">
                 <div onclick="toggleSubCategory(this)" style="padding: 8px 10px; font-weight: 700; font-size: 11px; color: var(--secondary); cursor: pointer; background: #e2e8f0; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase;">
-                  <span>🛣️ Interior</span>
+                  <span>🛣️ IML - Interior</span>
                   <span>▼</span>
                 </div>
                 <div class="sub-category-content" style="display: none; padding: 6px 10px; border-top: 1px solid #e2e8f0;">
                   <div class="email-list-item"><span>EPML - Campinas e Região</span><a href="#" data-email="campinas.iml@policiacientifica.sp.gov.br" class="email-address" title="Clique para copiar">campinas.iml@policiacientifica.sp.gov.br</a></div>
                 </div>
+              </div>
+              <div class="grp-head">Instituto de Criminalística</div>
+              <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">Solicitação de Laudos ao IC<span class="ident-oculto"> instituto de criminalística</span></span>
+                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="protocoloicsede@policiacientifica.sp.gov.br" class="email-address" title="Clique para copiar">protocoloicsede@policiacientifica.sp.gov.br</a></span>
+              </div>
+              <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">Núcleo de Identificação Criminal<span class="ident-oculto"> instituto de criminalística</span></span>
+                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="nic@policiacientifica.sp.gov.br" class="email-address" title="Clique para copiar">nic@policiacientifica.sp.gov.br</a></span>
+              </div>
+              <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">Núcleo de Crimes contra a Pessoa<span class="ident-oculto"> instituto de criminalística</span></span>
+                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="nccpessoa.adm@policiacientifica.sp.gov.br" class="email-address" title="Clique para copiar">nccpessoa.adm@policiacientifica.sp.gov.br</a></span>
+              </div>
+              <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">TI<span class="ident-oculto"> instituto de criminalística</span></span>
+                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="suporte@policiacientifica.sp.gov.br" class="email-address" title="Clique para copiar">suporte@policiacientifica.sp.gov.br</a></span>
               </div>
             </div>
           </div>
@@ -1409,6 +1449,8 @@
             <div class="email-category-content">
                <div class="util-links"><a class="util-link-btn" href="https://www1.sap.sp.gov.br/sp/unidades-prisionais/complexos-penais.html" target="_blank" rel="noopener noreferrer">🏢 Complexos Penais (SAP) <span aria-hidden="true">↗</span></a><a class="util-link-btn" href="https://portal.sap.sp.gov.br/formularios/paradeiro" target="_blank" rel="noopener noreferrer">🔎 Paradeiros <span aria-hidden="true">↗</span></a><a class="util-link-btn" href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fwww.tjsp.jus.br%2FDownload%2FCorregedoria%2FDeex%2FAudienciasVirtuais%2FUnidadesPrisionaisEmailAgendamento.xlsx%3Fd%3D1794833677412&amp;wdOrigin=BROWSELINK" target="_blank" rel="noopener noreferrer">📧 E-mail Unidades Prisionais <span aria-hidden="true">↗</span></a></div>
                <div class="email-list-item" style="gap: 8px;"><span>Informações de saúde</span><span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="coordenadoriadesaudesap@sp.gov.br" class="email-address" title="Clique para copiar">coordenadoriadesaudesap@sp.gov.br</a>, <a href="#" data-email="comunicacaosaudesap@sp.gov.br" class="email-address" title="Clique para copiar">comunicacaosaudesap@sp.gov.br</a></span></div>
+               <div class="email-list-item" style="gap: 8px;"><span>Localização de Preso (SP) - paradeiro</span><span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="dcep-cic@sp.gov.br" class="email-address" title="Clique para copiar">dcep-cic@sp.gov.br</a></span></div>
+               <div class="email-list-item" style="gap: 8px;"><span>Solicitação de vaga para Recambiamento</span><span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="dcepat@sp.gov.br" class="email-address" title="Clique para copiar">dcepat@sp.gov.br</a></span></div>
             </div>
           </div>
 
@@ -1466,6 +1508,14 @@
                 <span style="white-space:normal; min-width:0;">Hospital Municipal Tide Setúbal</span>
                 <span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="cavelucci@prefeitura.sp.gov.br" class="email-address" title="Clique para copiar">cavelucci@prefeitura.sp.gov.br</a>, <a href="#" data-email="mairaffnogueira@prefeitura.sp.gov.br" class="email-address" title="Clique para copiar">mairaffnogueira@prefeitura.sp.gov.br</a></span>
               </div>
+              <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">Hospital Santa Marcelina - Itaquera</span>
+                <span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="dir.med@santamarcelina.org" class="email-address" title="Clique para copiar">dir.med@santamarcelina.org</a></span>
+              </div>
+              <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">Hospital São Paulo</span>
+                <span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="diretoriaclinica@huhsp.org.br" class="email-address" title="Clique para copiar">diretoriaclinica@huhsp.org.br</a>, <a href="#" data-email="superintendencia@huhsp.org.br" class="email-address" title="Clique para copiar">superintendencia@huhsp.org.br</a></span>
+              </div>
             </div>
           </div>
 
@@ -1501,6 +1551,10 @@
                 <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="cfm@portalmedico.org.br" class="email-address" title="Clique para copiar">cfm@portalmedico.org.br</a><br><a href="#" data-email="(61) 3445-5900" class="email-address" title="Clique para copiar">(61) 3445-5900</a></span>
               </div>
               <div class="email-list-item" style="gap: 8px;">
+                <span style="white-space:normal; min-width:0;">Contato unidades prisionais MG<span class="ident-oculto"> minas gerais presídios penitenciárias</span></span>
+                <span style="text-align:right; white-space:nowrap;"><a class="util-inline-link" href="https://tjsp.sharepoint.com/:x:/r/teams/GRP_Modelar-Jri/_layouts/15/doc2.aspx?sourcedoc=%7BA1DC23B8-ACE7-43BD-A228-45D8E7929114%7D&amp;file=CONTATO_DAS_UNIDADES_PRISIONAIS_DE_MINAS_GERAIS.xlsx&amp;action=default&amp;mobileredirect=true&amp;wdOrigin=OUTLOOK-METAOS.FILEBROWSER" target="_blank" rel="noopener noreferrer">Clique aqui para acessar ↗</a></span>
+              </div>
+              <div class="email-list-item" style="gap: 8px;">
                 <span style="white-space:normal; min-width:0;">CREMESP</span>
                 <span style="text-align:right; overflow-wrap:anywhere;"><a href="#" data-email="grp@cremesp.org.br" class="email-address" title="Clique para copiar">grp@cremesp.org.br</a>, <a href="#" data-email="dir@cremesp.org.br" class="email-address" title="Clique para copiar">dir@cremesp.org.br</a>, <a href="#" data-email="ssi@cremesp.org.br" class="email-address" title="Clique para copiar">ssi@cremesp.org.br</a></span>
               </div>
@@ -1513,7 +1567,7 @@
                 <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="dipo22@tjsp.jus.br" class="email-address" title="Clique para copiar">dipo22@tjsp.jus.br</a></span>
               </div>
               <div class="email-list-item" style="gap: 8px;">
-                <span style="white-space:normal; min-width:0;">GAECO</span>
+                <span style="white-space:normal; min-width:0;">GAECO Santos</span>
                 <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="gaeco.santos@mpsp.mp.br" class="email-address" title="Clique para copiar">gaeco.santos@mpsp.mp.br</a></span>
               </div>
               <div class="email-list-item" style="gap: 8px;">
@@ -1537,16 +1591,8 @@
                 <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="aasp.jucesp@aasp.org.br" class="email-address" title="Clique para copiar">aasp.jucesp@aasp.org.br</a></span>
               </div>
               <div class="email-list-item" style="gap: 8px;">
-                <span style="white-space:normal; min-width:0;">Localização de Preso (SP) - paradeiro</span>
-                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="dcep-cic@sp.gov.br" class="email-address" title="Clique para copiar">dcep-cic@sp.gov.br</a></span>
-              </div>
-              <div class="email-list-item" style="gap: 8px;">
                 <span style="white-space:normal; min-width:0;">Polícia Militar do Rio de Janeiro<span class="ident-oculto"> patrulha maria da penha</span></span>
                 <span style="text-align:right; white-space:nowrap;"><a class="util-inline-link" href="https://tjsp-my.sharepoint.com/shared?listurl=https%3A%2F%2Ftjsp%2Dmy%2Esharepoint%2Ecom%2Fpersonal%2Fisaiasn%5Ftjsp%5Fjus%5Fbr%2FDocuments&amp;id=%2Fpersonal%2Fisaiasn%5Ftjsp%5Fjus%5Fbr%2FDocuments%2FArquivos%20de%20Chat%20do%20Microsoft%20Teams%2Fabrangencia%2Dpatrulha%2Dmaria%2Dpenha%5Fatualizado%2Epdf&amp;parent=%2Fpersonal%2Fisaiasn%5Ftjsp%5Fjus%5Fbr%2FDocuments%2FArquivos%20de%20Chat%20do%20Microsoft%20Teams&amp;shareLink=1&amp;ga=1" target="_blank" rel="noopener noreferrer">Clique aqui para acessar ↗</a></span>
-              </div>
-              <div class="email-list-item" style="gap: 8px;">
-                <span style="white-space:normal; min-width:0;">ROTA</span>
-                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="1bpchqsjd@policiamilitar.sp.gov.br" class="email-address" title="Clique para copiar">1bpchqsjd@policiamilitar.sp.gov.br</a></span>
               </div>
               <div class="email-list-item" style="gap: 8px;">
                 <span style="white-space:normal; min-width:0;">SAMU</span>
@@ -1555,14 +1601,6 @@
               <div class="email-list-item" style="gap: 8px;">
                 <span style="white-space:normal; min-width:0;">Santander</span>
                 <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="gerenciaoficios@santander.com.br" class="email-address" title="Clique para copiar">gerenciaoficios@santander.com.br</a></span>
-              </div>
-              <div class="email-list-item" style="gap: 8px;">
-                <span style="white-space:normal; min-width:0;">Solicitação de Laudos ao IC<span class="ident-oculto"> instituto de criminalística</span></span>
-                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="protocoloicsede@policiacientifica.sp.gov.br" class="email-address" title="Clique para copiar">protocoloicsede@policiacientifica.sp.gov.br</a></span>
-              </div>
-              <div class="email-list-item" style="gap: 8px;">
-                <span style="white-space:normal; min-width:0;">Solicitação de vaga para Recambiamento</span>
-                <span style="text-align:right; white-space:nowrap;"><a href="#" data-email="dcepat@sp.gov.br" class="email-address" title="Clique para copiar">dcepat@sp.gov.br</a></span>
               </div>
               <div class="email-list-item" style="gap: 8px;">
                 <span style="white-space:normal; min-width:0;">Tribunal de Justiça Militar</span>
@@ -4986,52 +5024,243 @@
       }
     }
 
-    function handleFreeSearch() {
-      const term = searchInput.value.trim().toLowerCase();
-      searchResults.innerHTML = '';
-      if (term.length === 0) {
-        searchResults.style.display = 'none';
-        return;
-      }
-      
-      let resultsFound = 0;
-      for (let a in data) {
-        for (let b in data[a]) {
-          for (let c in data[a][b]) {
-            const items = data[a][b][c];
-            const matchA = a.toLowerCase().includes(term);
-            const matchB = b.toLowerCase().includes(term);
-            const matchC = c.toLowerCase().includes(term);
-            const matchItem = items.some(item => item.toLowerCase().includes(term));
-            
-            if (matchA || matchB || matchC || matchItem) {
-              resultsFound++;
-              let itemDiv = document.createElement('div');
-              itemDiv.className = 'search-result-item';
-              itemDiv.innerHTML = `
-                <div>
-                  <div class="search-result-title">${b} &rsaquo; ${c}</div>
-                  <div class="search-result-path">${a} &bull; ${items.length} item(ns)</div>
-                </div>
-                <button type="button" class="search-btn-mini">Buscar</button>
-              `;
-              itemDiv.querySelector('.search-btn-mini').onclick = function(e) {
-                e.stopPropagation();
-                renderChecklist(`${b} - ${c}`, items);
-                searchResults.style.display = 'none';
-                searchInput.value = '';
-              };
-              searchResults.appendChild(itemDiv);
-            }
-          }
+    // ============================================================
+    // [NOVO] BUSCA LIVRE MELHORADA
+    // - ignora acentos e maiúsculas
+    // - várias palavras em qualquer ordem (todas precisam aparecer)
+    // - ordena por relevância: grupo > nome da rotina > área > conteúdo
+    // - mostra o trecho do item encontrado, com a palavra destacada
+    // - entende siglas e apelidos (lista SINONIMOS abaixo)
+    // - teclado: setas para escolher, Enter para abrir, Esc para limpar
+    // ============================================================
+
+    // Siglas e apelidos: o que a pessoa digita (à esquerda) também procura o que está à direita.
+    // Para incluir mais, é só acrescentar uma linha no mesmo formato.
+    const SINONIMOS = {
+      'cp':   ['carta precatoria', 'precatoria'],
+      'mp':   ['ministerio publico'],
+      'dp':   ['defensoria', 'delegacia'],
+      'bo':   ['boletim de ocorrencia'],
+      'ip':   ['inquerito policial', 'inquerito'],
+      'ar':   ['aviso de recebimento'],
+      'apf':  ['auto de prisao em flagrante', 'flagrante'],
+      'oj':   ['oficial de justica'],
+      'fa':   ['folha de antecedentes'],
+      'pc':   ['policia civil'],
+      'pm':   ['policia militar'],
+      'gcm':  ['guarda civil metropolitana'],
+      'sap':  ['administracao penitenciaria'],
+      'iml':  ['instituto medico legal'],
+      'tj':   ['tribunal de justica'],
+      'bnmp': ['banco nacional de mandados de prisao'],
+      'ms':   ['mandado de soltura', 'alvara de soltura'],
+      'mpp':  ['mandado de prisao'],
+      'ga':   ['guia de recolhimento']
+    };
+
+    // Apelidos de rotinas: outras formas de chamar uma rotina (nome da rotina à esquerda).
+    // A rotina aparece na busca também por essas palavras.
+    const APELIDOS_ROTINAS = {
+      'Deprecante - Intimação (réu)': ['fiscalização de medidas cautelares diversas da prisão', 'fiscalização de cautelares', 'cumprimento de medidas cautelares']
+    };
+
+    // Palavras pequenas que não precisam aparecer (ex.: "de", "da") quando a busca tem mais de uma palavra
+    const PALAVRAS_IGNORADAS = ['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'as', 'os', 'em', 'no', 'na', 'para', 'por', 'com', 'ao', 'aos'];
+
+    const semAcento = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    // Texto "limpo" de um item: tira links [texto](url), endereços e tags
+    function textoLimpo(t) {
+      return String(t)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
+        .replace(/https?:\/\/\S+/g, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Termos da busca: cada palavra vira uma lista de alternativas (ela mesma + siglas)
+    function termosDaBusca(txt) {
+      let palavras = semAcento(txt).split(/[\s,;]+/).filter(Boolean);
+      const uteis = palavras.filter(p => !PALAVRAS_IGNORADAS.includes(p));
+      if (uteis.length) palavras = uteis;
+      return palavras.map(p => {
+        const alts = [p];
+        if (SINONIMOS[p]) alts.push(...SINONIMOS[p].map(semAcento));
+        return alts;
+      });
+    }
+
+    // Acha as posições em que alguma alternativa aparece no começo de uma palavra
+    function acharNoTexto(norm, alts) {
+      const faixas = [];
+      alts.forEach(a => {
+        let i = norm.indexOf(a);
+        while (i !== -1) {
+          if (i === 0 || !/[a-z0-9]/.test(norm[i - 1])) faixas.push([i, i + a.length]);
+          i = norm.indexOf(a, i + 1);
         }
+      });
+      return faixas;
+    }
+    const contem = (norm, alts) => acharNoTexto(norm, alts).length > 0;
+    const contemFrase = (norm, frase) => acharNoTexto(norm, [frase]).length > 0;
+
+    const escHtml = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    // Destaca os termos num texto original (com acentos), usando o texto sem acento para achar
+    function destacar(original, termos) {
+      const chars = [...original];
+      const norm = chars.map(c => semAcento(c)[0] || ' ').join('');
+      let faixas = [];
+      termos.forEach(alts => faixas.push(...acharNoTexto(norm, alts)));
+      if (!faixas.length) return escHtml(original);
+      faixas.sort((x, y) => x[0] - y[0]);
+      const unidas = [];
+      faixas.forEach(f => {
+        const u = unidas[unidas.length - 1];
+        if (u && f[0] <= u[1]) u[1] = Math.max(u[1], f[1]); else unidas.push([...f]);
+      });
+      let out = '', pos = 0;
+      unidas.forEach(([a, b]) => {
+        out += escHtml(chars.slice(pos, a).join('')) + '<mark>' + escHtml(chars.slice(a, b).join('')) + '</mark>';
+        pos = b;
+      });
+      return out + escHtml(chars.slice(pos).join(''));
+    }
+
+    // Recorta um trecho de até ~140 caracteres em volta da primeira palavra encontrada
+    function recortar(texto, termos) {
+      if (texto.length <= 140) return texto;
+      const chars = [...texto];
+      const norm = chars.map(c => semAcento(c)[0] || ' ').join('');
+      let primeira = chars.length;
+      termos.forEach(alts => acharNoTexto(norm, alts).forEach(f => { if (f[0] < primeira) primeira = f[0]; }));
+      if (primeira === chars.length) primeira = 0;
+      let ini = Math.max(0, primeira - 40);
+      let fim = Math.min(chars.length, ini + 140);
+      let r = chars.slice(ini, fim).join('');
+      return (ini > 0 ? '…' : '') + r + (fim < chars.length ? '…' : '');
+    }
+
+    // Índice montado uma vez só
+    let INDICE_BUSCA = null;
+    function indiceBusca() {
+      if (INDICE_BUSCA) return INDICE_BUSCA;
+      INDICE_BUSCA = [];
+      let ordem = 0;
+      for (const a in data) for (const b in data[a]) for (const c in data[a][b]) {
+        const items = data[a][b][c];
+        const itens = items.map(t => { const limpo = textoLimpo(t); return { limpo, norm: semAcento(limpo) }; });
+        const nX = semAcento((APELIDOS_ROTINAS[c] || []).join(' | '));
+        INDICE_BUSCA.push({ a, b, c, items, ordem: ordem++, nA: semAcento(a), nB: semAcento(b), nC: semAcento(c), nX, itens });
       }
-      
-      if (resultsFound === 0) {
+      return INDICE_BUSCA;
+    }
+
+    let resultadoAtivo = -1;
+
+    function handleFreeSearch() {
+      const bruto = searchInput.value.trim();
+      searchResults.innerHTML = '';
+      resultadoAtivo = -1;
+      if (!bruto) { searchResults.style.display = 'none'; return; }
+
+      const termos = termosDaBusca(bruto);
+      const frase = semAcento(bruto);
+      const achados = [];
+
+      indiceBusca().forEach(r => {
+        let pontos = 0;
+        for (const alts of termos) {
+          // cada palavra precisa aparecer em algum lugar; vale o lugar mais importante
+          if (contem(r.nB, alts)) pontos += 10;      // grupo (ex.: "Mandados") vem primeiro
+          else if (contem(r.nC, alts)) pontos += 9;  // depois o nome da rotina
+          else if (r.nX && contem(r.nX, alts)) pontos += 8; // apelido da rotina
+          else if (contem(r.nA, alts)) pontos += 3;
+          else if (r.itens.some(it => contem(it.norm, alts))) pontos += 1;
+          else return; // faltou uma palavra: não entra
+        }
+        if (contemFrase(r.nB, frase)) {
+          pontos += 12;                                  // frase inteira no nome do grupo
+          if (r.nB.startsWith(frase)) pontos += 5;       // grupo começa com o que foi digitado (ex.: "Mandados")
+        } else if (contemFrase(r.nC, frase)) {
+          pontos += 8;                                   // frase inteira no nome da rotina
+          if (r.nC.startsWith(frase)) pontos += 2;
+        }
+
+        // trecho: item que tem mais palavras (só quando alguma palavra não está nos títulos)
+        let trecho = null;
+        const faltaNoTitulo = termos.some(alts => !contem(r.nC + ' ' + r.nB, alts));
+        if (faltaNoTitulo) {
+          let melhor = -1;
+          r.itens.forEach(it => {
+            const n = termos.filter(alts => contem(it.norm, alts)).length;
+            if (n > melhor && n > 0) { melhor = n; trecho = it.limpo; }
+          });
+        }
+        achados.push({ r, pontos, trecho });
+      });
+
+      achados.sort((x, y) => y.pontos - x.pontos || x.r.ordem - y.r.ordem);
+
+      achados.forEach(({ r, trecho }) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'search-result-item';
+        itemDiv.innerHTML = `
+          <div class="search-result-info">
+            <div class="search-result-title">${destacar(r.b, termos)} &rsaquo; ${destacar(r.c, termos)}</div>
+            <div class="search-result-path">${destacar(r.a, termos)} &bull; ${r.items.length} item(ns)</div>
+            ${trecho ? `<div class="search-result-trecho">${destacar(recortar(trecho, termos), termos)}</div>` : ''}
+          </div>
+          <button type="button" class="search-btn-mini">Buscar</button>
+        `;
+        itemDiv.querySelector('.search-btn-mini').onclick = function (e) {
+          e.stopPropagation();
+          renderChecklist(`${r.b} - ${r.c}`, r.items);
+          searchResults.style.display = 'none';
+          searchInput.value = '';
+        };
+        itemDiv.addEventListener('mouseenter', () => marcarAtivo([...searchResults.children].indexOf(itemDiv), false));
+        searchResults.appendChild(itemDiv);
+      });
+
+      if (!achados.length) {
         searchResults.innerHTML = '<div class="no-results">Nenhum procedimento encontrado.</div>';
+      } else {
+        const aviso = document.createElement('div');
+        aviso.className = 'search-result-dica';
+        aviso.textContent = achados.length + (achados.length === 1 ? ' resultado' : ' resultados') + ' · ↑ ↓ para escolher, Enter para abrir';
+        searchResults.prepend(aviso);
       }
       searchResults.style.display = 'block';
     }
+
+    function marcarAtivo(i, rolar = true) {
+      const itens = [...searchResults.querySelectorAll('.search-result-item')];
+      if (!itens.length) return;
+      if (i < 0) i = itens.length - 1;
+      if (i >= itens.length) i = 0;
+      itens.forEach(x => x.classList.remove('ativo'));
+      resultadoAtivo = i;
+      itens[i].classList.add('ativo');
+      if (rolar) itens[i].scrollIntoView({ block: 'nearest' });
+    }
+
+    searchInput.removeAttribute('onkeyup');
+    searchInput.addEventListener('input', handleFreeSearch);
+    searchInput.addEventListener('keydown', e => {
+      const itens = searchResults.querySelectorAll('.search-result-item');
+      if (e.key === 'ArrowDown') { e.preventDefault(); marcarAtivo(resultadoAtivo + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); marcarAtivo(resultadoAtivo - 1); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        const alvo = itens[resultadoAtivo >= 0 ? resultadoAtivo : 0];
+        if (alvo) alvo.querySelector('.search-btn-mini').click();
+      } else if (e.key === 'Escape') {
+        searchInput.value = ''; handleFreeSearch();
+      }
+    });
 
     function formatItemText(itemText) {
       let videRegex = /vide:?\s+([^-\(\)]+)(?:\s*-\s*([^\(\)]+))?/gi;
@@ -5409,7 +5638,7 @@
       };
       const CATEGORIAS_CFG = {
         "Delegacias": { nome: "Delegacias", icone: "pasta", cor: "#3b82f6" },
-        "IML": { nome: "IML", icone: "frasco", cor: "#7c5cc4" },
+        "IML": { nome: "IML/IC", icone: "frasco", cor: "#7c5cc4" },
         "Identificação": { nome: "Ident. Outros Estados", icone: "cracha", cor: "#0f9b8e" },
         "SAP": { nome: "SAP", icone: "predio", cor: "#f2711c" },
         "Telefonia": { nome: "Telefonia", icone: "celular", cor: "#6366f1" },
@@ -5591,6 +5820,7 @@
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'util-chip';
+          chip.dataset.categoria = cat.dataset.category;
           const cfg = CATEGORIAS_CFG[cat.dataset.category] ||
             { nome: tituloDe(cat).replace(/^[^\wÀ-ú]+/, ''), icone: 'item', cor: '#3498db' };
           chip.style.setProperty('--c', cfg.cor);
@@ -5720,6 +5950,7 @@
         TJRO: 'https://sso.cloud.pje.jus.br/auth/realms/pje/protocol/openid-connect/auth?response_type=code&client_id=pje-tjro-1g&redirect_uri=https%3A%2F%2Fpjepg.tjro.jus.br%2Fpje%2Flogin.seam&state=2a2751c3-eb80-4c25-80fd-741e3affc764&login=true&scope=openid',
         TJBA: 'https://sso.cloud.pje.jus.br/auth/realms/pje/protocol/openid-connect/auth?response_type=code&client_id=pje-tjba-1g&redirect_uri=https%3A%2F%2Fpje.tjba.jus.br%2Fpje%2Flogin.seam&state=f7502ee9-5444-4d47-a45d-55ef4652bd30&login=true&scope=openid',
         TJPI: 'https://sso.cloud.pje.jus.br/auth/realms/pje/protocol/openid-connect/auth?response_type=code&client_id=pje-tjpi-1g&redirect_uri=https%3A%2F%2Fpje.tjpi.jus.br%2F1g%2Flogin.seam&state=e4037ce1-42de-4c95-b868-44f43266e3f7&login=true&scope=openid',
+        TJMG: 'https://sso.cloud.pje.jus.br/auth/realms/pje/protocol/openid-connect/auth?response_type=code&client_id=pje-tjmg-1g&redirect_uri=https%3A%2F%2Fpje.tjmg.jus.br%2Fpje%2Flogin.seam&state=ffbd93fb-5977-4f39-8fff-940556ee7fa4&login=true&scope=openid',
         TJCE: 'https://sso.cloud.pje.jus.br/auth/realms/pje/protocol/openid-connect/auth?response_type=code&client_id=pje-tjce-1g&redirect_uri=https%3A%2F%2Fpje.tjce.jus.br%2Fpje1grau%2Flogin.seam&state=bbea88a7-e7e1-4efc-ac5a-a050e4a867ff&login=true&scope=openid'
       };
       const RECEBIMENTO_CP = [
@@ -5993,7 +6224,7 @@
         if (u) {
           rodape.querySelector('strong').textContent = u;
           document.getElementById('loginSair').addEventListener('click', () => {
-            gravar(null); mostrarUsuario(); abrir();
+            gravar(null); html.classList.remove('modo-convidado'); mostrarUsuario(); abrir();
           });
         }
       }
@@ -6008,13 +6239,14 @@
         const u = campoUsuario.value.trim().toLowerCase();
         if (!u) { erro.textContent = 'Digite seu usuário.'; campoUsuario.focus(); return; }
         if (!campoSenha.value) { erro.textContent = 'Digite sua senha.'; campoSenha.focus(); return; }
-        if (!USUARIOS.includes(u)) {
+        if (!USUARIOS.includes(u) && !window.CONVIDADOS.includes(u)) {
           erro.textContent = 'Usuário não autorizado.';
           form.classList.remove('tremer'); void form.offsetWidth; form.classList.add('tremer');
           campoUsuario.select();
           return;
         }
         gravar(u);
+        html.classList.toggle('modo-convidado', window.CONVIDADOS.includes(u));
         html.classList.remove('login-aberto');
         mostrarUsuario();
       });
